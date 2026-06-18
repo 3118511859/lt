@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>聊天室</title>
+    <style>
+        #messageContainer {
+            width: 600px;
+            height: 400px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .message {
+            margin: 5px 0;
+        }
+        .mine {
+            color: blue;
+            text-align: right;
+        }
+        .other {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+<h2>简易聊天室</h2>
+<div id="messageContainer"></div>
+<input type="text" id="inputMsg" placeholder="输入消息...">
+<button onclick="send()">发送</button>
+
+<script>
+    const socket = new WebSocket("ws://localhost:8080/chat");
+    const container = document.getElementById("messageContainer");
+    const input = document.getElementById("inputMsg");
+
+    socket.onopen = () => {
+        appendMessage("系统", "连接成功！");
+    };
+
+    socket.onmessage = (event) => {
+        appendMessage("对方", event.data);
+    };
+
+    socket.onclose = () => {
+        appendMessage("系统", "连接断开");
+    };
+
+    function send() {
+        const msg = input.value.trim();
+        if (msg && socket.readyState === WebSocket.OPEN) {
+            socket.send(msg);
+            appendMessage("我", msg);
+            input.value = "";
+        }
+    }
+
+    function appendMessage(sender, text) {
+        const div = document.createElement("div");
+        div.className = sender === "我" ? "message mine" : "message other";
+        div.textContent = `${sender}: ${text}`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+</script>
+</body>
+</html>
